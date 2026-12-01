@@ -6,4 +6,8 @@ listing: default
 
 Econometrics Assignment 1 [here](Assignments/econ_3201_a1_completed.pdf)
 
-Econometrics Assignment 2 [here](Assignments/econ_3201_a3.pdf)
+Econometrics Assignment 2 [here](Assignments/econ_3201_a2.pdf)
+
+Econometrics Assignment 3 pdf [here](assignment_3/econ_3201_a3.pdf)
+
+Econometrics Assignemnt 3 qmd [here](assignment_3/econ_3201_a3.qmd)

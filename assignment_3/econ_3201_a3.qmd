@@ -1,0 +1,324 @@
+---
+title: |
+  | ECON 3201 
+  | Econometrics for Economics and Finance
+subtitle: |
+    | Assignment 3
+    | Due December 1, 2025
+author: "Faith Badmus"
+format: 
+  pdf:
+    include-in-header: 
+      text: |
+        \usepackage{pdflscape}
+        \usepackage{longtable}
+        \usepackage{fancyhdr}
+        \fancypagestyle{style1}{
+        \fancyhf{}
+        \fancyhead[R]{A3}
+        \fancyfoot[C]{\thepage}
+        \renewcommand{\headrulewidth}{0.4pt}
+        }
+
+        \fancypagestyle{style2}{
+        \fancyhf{}
+        \fancyhead[R]{A3}
+        \fancyhead[L]{ECON 3201}
+        \fancyfoot[C]{\thepage}
+        \renewcommand{\headrulewidth}{1pt}
+        }
+        \pagestyle{style2}
+
+editor: visual
+---
+
+```{r}
+#| label: setup 
+#| include: FALSE
+
+load("a3.RData")
+```
+
+# Instructions {.unnumbered}
+
+Answer all questions. Please complete your assignment using Quarto. Submit both your Quarto file and pdf/word output file. Append any written answers to a single PDF file. That is, **submit only one PDF file.** Upload both your Quarto file and pdf file to your website under new blog post.
+
+For this assignment, it would be helpful to create a new folder, e.g. **assignment_3**. Then, set your working directory to this folder. Next, save the file "a3.RData" to this directory. To use this data, type `load("a3.RData")` (This step is already done at the top of the quarto file). Once the data is loaded, the necessary datasets will be available for use, i.e., you will not have to use the `data()` command.
+
+# Questions
+
+1.  For this question, use the `Growth` data. This data frame contains data on average growth rates from 1960 to 1995 for 65 countries, along with variables that are potentially related to growth.
+    (a) Construct a scatterplot of average growth rate (*Growth*) on the average trade share (*TradeShare*). Does there appear to be a relationship between the variables?
+```{r}
+plot(Growth$tradeshare, Growth$growth,
+     main = "Scatterplot of Growth vs Tradeshare",
+     xlab = "Tradeshare",
+     ylab = "growth",
+     pch = 19, col= "pink")
+
+```
+   Yes, there appears to be a linear relationship between the two variables. 
+    
+    (b) Estimate the following model using ordinary least squares 
+$$Growth=\beta_0+\beta_1 TradeShare+u$$ by:
+        (i) Constructing the estimators manually.
+
+$$\hat{\beta}_1=\frac{\sum^n_{i=1}(X_i-\bar{X})(Y_i-\bar{Y})}{\sum^n_{i=1}(X_i-\bar{X})^2}=2.3064$$
+
+```{r}
+xbar <- mean(Growth$tradeshare)
+xbar
+ybar <- mean(Growth$growth)
+ybar
+difx <- sum(Growth$tradeshare - mean(Growth$tradeshare))
+difx
+dify <- sum(Growth$growth - mean(Growth$growth))
+dify
+beta_1_hat <- sum((Growth$tradeshare - mean(Growth$tradeshare)) * (Growth$growth - mean(Growth$growth)))/
+  sum((Growth$tradeshare - mean(Growth$tradeshare))^2)
+beta_1_hat
+```
+$$\hat{\beta}_0=\bar{Y}-\hat{\beta}_1\bar{X}=0.6403$$
+
+```{r}
+beta_0_hat <- ybar - (beta_1_hat*xbar)
+beta_0_hat
+```
+   
+        
+        (ii) The `lm()` command. Did you get the same values as in part (i)?
+```{r}
+model <- lm(growth~tradeshare, data= Growth)
+summary(model)
+```
+        
+    (c) Use the estimated parameters to predict the growth rate for a country with a trade share of 0.5 and for another with trade share equal to 1.0.
+$$\widehat{Growth}=0.6403+2.3064(0.5)=1.7935$$
+
+```{r}
+growth_hat_0.5 <- beta_0_hat + beta_1_hat * (0.5)
+growth_hat_0.5
+
+```
+
+$$\widehat{Growth}=0.6403+2.3064(1)=2.9467$$
+
+```{r}
+growth_hat_1 <- beta_0_hat + beta_1_hat * (1)
+growth_hat_1
+```
+   
+    (d) Plot the estimated regression function from (b) along with your scatterplot from (a).
+```{r}
+plot(Growth$tradeshare, Growth$growth,
+     main = "Scatterplot of Growth vs Tradeshare with Regression Line",
+     xlab = "Tradeshare",
+     ylab = "growth",
+     pch = 19, col= "pink")
+abline(model, col = "purple", lwd = 2)
+```
+    
+
+ 
+
+2.  For this question use the dataset `Earnings_and_Height`, which contains data on earnigns, height, and other characteristics of a random sample of U.S. workers. In this question, you will investigate the relationship between earnings and height.
+    (a) What are mean, median, and mode values of `height` in the sample?
+  
+$$mean=66.96,median=67,mode=66(frequency=1719)$$
+
+```{r}
+mean <- mean(Earnings_and_Height$height)
+mean
+median <- median(Earnings_and_Height$height)
+median
+library(DescTools)
+mode <- Mode(Earnings_and_Height$height)
+mode
+```
+    
+    (b) Construct a scatterplot of annual earnings (`Earnings`) on height (`Height`).
+```{r}
+plot(Earnings_and_Height$height, Earnings_and_Height$earnings,
+     main = "Scatterplot of Earnings vs Height ",
+     xlab = "Height",
+     ylab = "Earnings",
+     pch = 19, col= "green")
+```
+    
+    (c) Run a regression of `Earnings` on `Height`.
+```{r}
+model <- lm(earnings ~ height, data= Earnings_and_Height)
+summary(model)
+```
+    
+        (i) What is the estimated slope?
+
+$$\hat{\beta}_1=-512.73$$
+        (ii) What is the estimated intercept?
+        
+$$\hat{\beta}_0=707.67$$
+        (iii) What is the $R^2$?
+        
+$$R^2=0.01088$$
+
+ 
+
+3.  The sample covariance of two random variables $X$ and $Y$ in a sample of size $n$ is given by $$s_{XY}=\frac{1}{n-1}\sum_{i=1}^n (X_i-\bar{X})(Y_i-\bar{Y}).$$ The sample correlation is then given by $$r_{XY}=\frac{s_{XY}}{s_Xs_Y},$$ where $s_X$ and $s_Y$ are the sample standard deviations of $X$ and $Y$, respectively.
+    (a) Show that the regression $R^2$ in the regression of $Y$ on $X$ is the squared value of the sample correlation between $X$ and $Y$. That is, show that $R^2=r^2_{XY}$.
+$$R^2=\frac{ESS}{TSS}=\frac{\sum^n_{i=1}(\hat{Y}_i-\bar{Y})^2}{\sum^n_{i=1}(Y_i-\bar{Y})^2}$$
+
+$$\hat{Y}_i=\hat{\beta}_0+\hat{\beta}_1X_i;$$
+
+$$\hat{\beta}_0=\bar{Y}-\hat{\beta}_1\bar{X}$$
+
+So,$$\hat{Y}_i=\bar{Y}-\hat{\beta}_1\bar{X}+\hat{\beta}_1X_i=\bar{Y}+\hat{\beta}_1(X_i-\bar{X})$$
+
+$$\hat{Y}_i-\bar{Y}=\hat{\beta}_1(X_i-\bar{X})$$
+Substituting into the $R^2$ equation
+$$R^2=\frac{\sum^n_{i=1}[\hat{\beta}_1(X_i-\bar{X})]^2}{\sum^n_{i=1}(Y_i-\bar{Y})^2}=\frac{\hat{\beta}^2_{1}\sum(X_i-\bar{X})^2}{\sum^n_{i=1}(Y_i-\bar{Y})^2}$$
+
+Since,
+
+$$\hat{\beta}_1=\frac{\sum^n_{i=1}(X_i-\bar{X})(Y_i-\bar{Y})}{\sum^n_{i=1}(X_i-\bar{X})]^2}$$
+and,
+
+$$s_{XY}=\frac{1}{n-1}\sum_{i=1}^n (X_i-\bar{X})(Y_i-\bar{Y}).$$
+
+$$s_{XX}=\frac{1}{n-1}\sum_{i=1}^n (X_i-\bar{X})^2.$$
+
+$$s_{YY}=\frac{1}{n-1}\sum_{i=1}^n (Y_i-\bar{Y})^2.$$
+
+Then, 
+
+$$\hat{\beta}_1=\frac{s_{XY}}{s_{XX}}$$
+
+and
+
+$$ESS=(\frac{s_{XY}}{s_{XX}})^2(n-1)s_{XX}$$
+
+$$TSS=(n-1)s_{YY}$$
+
+$$\frac{ESS}{TSS}=\frac{\left(\frac{s_{XY}}{s_{XX}}\right)^2(n-1)s_{XX}}{(n-1)s_{YY}}=\frac{\left(\frac{s_{XY}}{s_{XX}}\right)^2s_{XX}}{s_{YY}}=\frac{(s_{XY})^2}{s_{XX}s_{YY}}$$
+
+$$=\frac{s^2_{XY}}{s^2_{X}s^2_{Y}}$$
+
+Because, 
+
+$$r_{XY}=\frac{s_{XY}}{s_Xs_Y},$$
+ 
+Therefore, 
+
+$$R^2=r^2_{XY}=\frac{s^2_{XY}}{s^2_Xs^2_Y}$$ 
+ 
+  (b) Show that the $R^2$ from the regression of $Y$ on $X$ is the same as the $R^2$ from the regression of $X$ on $Y$.
+  
+$$R^2~of~Y~on~X=r^2_{XY}$$
+
+So,
+
+$$R^2~of~X~on~Y=r^2_{YX}$$
+
+Because of symmetry of correlation,
+
+$$r_{XY}=r_{YX}$$
+
+Taking the square of both sides,
+
+$$r^2_{XY}=r^2_{YX}$$
+    
+So,
+
+$$R^2_{Y~on~X}=R^2_{X~on~Y}$$
+  (c) Show that $$\hat{\beta}_1=r_{XY}\left(\frac{s_Y}{s_X}\right)$$
+  
+From (a), we found that 
+
+$$\hat{\beta}_1=\frac{s_{XY}}{s_{XX}}$$
+Since,
+
+$$r_{XY}=\frac{s_{XY}}{s_Xs_Y},$$
+
+$$s_{XY}=r_{XY}s_Xs_Y$$
+
+$$\hat{\beta}_1=\frac{r_{XY}s_Xs_Y}{s^2_{X}}$$
+So,
+$$\hat{\beta}_1=r_{XY}\left(\frac{s_Y}{s_{X}}\right)$$
+ 
+
+4.  Use the `hprice1` data set to estimate the model $$price = \beta_0+\beta_1sqrft+\beta_2bdrms+u,$$ where $price$ is the house price measured in thousands of dollars.
+    (a) Write out the results in equation form.
+    
+$$\widehat{price}=-19.315+0.128sqrft+15.198bdrms$$
+```{r}
+mult.mod <- lm(price ~ sqrft + bdrms, data = hprice1)
+summary(mult.mod)
+```
+  
+
+    (b) What is the estimated increase in the price for a house with one more bedroom, holding square footage constant?
+
+$$\hat{\beta}_2=15.198$$
+
+Holding sqrft constant, the estimated increase in price for a house with one more bedroom = 15.198 (in thousands of dollars)
+    
+    (c) What is the estimated increase in price for a house with an additional bedroom that is 140 square feet in size?
+    
+$$\Delta{bdrms}=1,\Delta{sqrft}=140 $$
+
+$$\widehat{price}=-19.315+0.128(140)+15.198(1)=-19.315+17.92+15.198=13.803$$
+    
+  
+
+ 
+
+5.  Use the `birthweight` dataset to answer this questions.
+    (a) Regress `birthweight` on `smoker`. What is the estimated effect of smoking on birth weight?
+  
+
+```{r}
+model <- lm(birthweight ~ smoker, data = birthweight)
+summary(model)
+```
+  
+$$\widehat{birthweight}=\hat{\beta}_0+\hat{\beta}_1smoker$$
+  
+$$\hat{\beta}_1=-253.23.$$
+
+This means that babies born to mothers who smoked weighed 253.23 less on average than babies born to mothers who did not smoke.
+ 
+ 
+    (b) Regress `birthweight` on `smoker`, `alcohol`, and `nprevist`.
+    
+```{r}
+mult.mod <- lm(birthweight ~ smoker + alcohol + nprevist, data = birthweight)
+summary(mult.mod)
+```
+
+        i.  Explain why the exclusion of `alcohol` and `nprevist` could lead to omitted variable bias in the regression estimated in (a).
+
+The exclusion of 'alcohol' and 'nprevist' may lead to OVB by causing the effects of alcohol and prenatal care visits on birth weight to be incorrectly attributed to smoking. Another reason is because both variables may be correlated both with smoking and birth weight.
+        
+        ii. Does the regression in (a) suffer from omitted variable bias?
+Yes, in a we found that the estimated effect of smoking on burthweight was -253.23 after regressing 'birthweight' on 'smoker' and excluding other relevant variables. However, after accounting for other variables in (b) and running the regression, we found that the estimated effect of smoking was -217.58. The difference between the two may mean that the omitted variables were influencing the estimated effect of smoking.
+       
+        iii. Jane smoked during pregnancy, did not drink alcohol, and had 8 prenatal care visits. Use the regression to predict the birthweight of Jane's child.
+    
+$$\widehat{birthweight}=3051.249-217.58(1)-30.491(0)+34.070(8)=3106.229$$
+
+   
+    (c) An alternative way to control for prenatal visits is to use the binary variables `tripre0` through `tripre3`, which indicate whether the the mother had no prenatal visits (`tripre0`), first prenatal visit in the first trimester (`tripre1`), first prenatal visit in the second trimester (`tripre2`), and the first prenatal visit in the third trimester (`tripre3`). Regress `birthweight` on `smoker, alcohol, tripre0, tripre2, tripre3`.
+    
+$$\widehat{birthweight}=\hat{\beta}_0+\hat{\beta}_1smoker+\hat{\beta}_2alcohol+\hat{\beta}_3tripre0+\hat{\beta}_4tripre2+\hat{\beta}_5tripre3$$
+    
+```{r}
+mult.mod <- lm(birthweight ~ smoker + alcohol + tripre0 + tripre2 + tripre3, data = birthweight)
+summary(mult.mod)
+```
+    
+        i.  Why is `tripre1` excluded from the regression? What would happen if you include it in the regression?
+        
+'tripre1' is excluded from the regression to ato avoid perfect multicollinearity/ the dummy variable bias. Since 'tripre0'+'tripre1'+'tripre2'+'tripre3'=1, including a constant and all dummies makes the intercept a linear combination of the dummies, creating perfect multicollinearity. In this case, 'tripre1' is used as the refrence category against which the other dummy variables are compared.
+       
+        ii. What does the estimated coefficient on `tripre0` measure? Interpret its value.
+        
+The estimated coefficient on 'tripre0' measures the difference in birth weight between babies whose mothers had no prenatal care visits and those whose mothers had their first prenatal care visit in the first trimester. Since the estimated coefficient of'tripre0'= -697.97, this means that, holding the other variables constant, the birth weight of babies whose mothers had no prenatal care visits was about 697.97 less on average.
