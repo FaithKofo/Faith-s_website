@@ -4,10 +4,10 @@ title: |
   | Econometrics for Economics and Finance
 subtitle: |
     | Assignment 3
-    | Due December 1, 2025
+    | Due December 1, 2026
 author: "Faith Badmus"
 format: 
-  pdf:
+  html:
     include-in-header: 
       text: |
         \usepackage{pdflscape}
