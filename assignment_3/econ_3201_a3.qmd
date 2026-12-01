@@ -7,7 +7,7 @@ subtitle: |
     | Due December 1, 2026
 author: "Faith Badmus"
 format: 
-  html:
+  pdf:
     include-in-header: 
       text: |
         \usepackage{pdflscape}
